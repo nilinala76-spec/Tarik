@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarik Saldo</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f2f2f2;
+    margin:0;
+    display:flex;
+    justify-content:center;
+}
+
+.container{
+    width:95%;
+    max-width:420px;
+    margin-top:20px;
+}
+
+.card{
+    background:#fff;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+.header{
+    background:#0f6a63;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+.content{
+    padding:20px;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+
+.btn{
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:#0f6a63;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.loading{
+    text-align:center;
+    padding:35px;
+}
+
+.spinner{
+    border:5px solid #eee;
+    border-top:5px solid #0f6a63;
+    border-radius:50%;
+    width:45px;
+    height:45px;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+
+.hidden{display:none;}
+
+.history{
+    background:#fafafa;
+    padding:10px;
+    border-radius:10px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="card" id="formPage">
+
+<div class="header">
+<h2>Tarik Saldo</h2>
+<p>Proses cepat & aman</p>
+</div>
+
+<div class="content">
+
+<select id="bank">
+<option value="">Nama Bank / E-Wallet</option>
+<option>BCA</option>
+<option>BDS</option>
+<option>BRI</option>
+<option>BNI</option>
+<option>Mandiri</option>
+<option>SeaBank</option>
+<option>Bank Jago</option>
+<option>Dana</option>
+<option>OVO</option>
+<option>GoPay</option>
+<option>ShopeePay</option>
+</select>
+
+<input type="tel"
+id="rekening"
+inputmode="numeric"
+pattern="[0-9]*"
+placeholder="No Rekening">
+
+<input type="text"
+id="nama"
+placeholder="Nama Rekening"
+oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')">
+
+<input type="text"
+id="nominal"
+placeholder="Nominal Tarik"
+oninput="formatRupiah(this)">
+
+<button class="btn" onclick="kirim()">Kirim</button>
+
+</div>
+</div>
+
+<!-- LOADING -->
+<div class="card hidden" id="loading">
+<div class="loading">
+<div class="spinner"></div>
+<p>Memproses penarikan saldo...</p>
+</div>
+</div>
+
+<!-- HASIL -->
+<div class="card hidden" id="hasil">
+<div class="content" style="text-align:center">
+
+<h3>✅ Transaksi anda sedang diproses</h3>
+<p>Mohon tunggu konfirmasi admin.</p>
+
+<h4>Riwayat Penarikan</h4>
+<div id="riwayat"></div>
+
+<button class="btn" onclick="kembali()">Kembali</button>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// FORMAT RUPIAH
+function formatRupiah(input){
+
+let angka = input.value.replace(/[^0-9]/g,'');
+
+input.value = angka
+? "Rp " + Number(angka).toLocaleString("id-ID")
+: "";
+}
+
+// KIRIM DATA
+function kirim(){
+
+let bank = document.getElementById("bank").value;
+let rekening = document.getElementById("rekening").value;
+let nama = document.getElementById("nama").value;
+let nominal = document.getElementById("nominal").value;
+
+if(!bank || !rekening || !nama || !nominal){
+alert("Lengkapi form!");
+return;
+}
+
+formPage.classList.add("hidden");
+loading.classList.remove("hidden");
+
+setTimeout(()=>{
+
+loading.classList.add("hidden");
+hasil.classList.remove("hidden");
+
+simpanRiwayat(bank, rekening, nama, nominal);
+tampilRiwayat();
+
+},2000);
+}
+
+// SIMPAN KE HP (LOCAL STORAGE)
+function simpanRiwayat(bank, rekening, nama, nominal){
+
+let data = JSON.parse(localStorage.getItem("tarikSaldo")) || [];
+
+data.unshift({
+bank,
+rekening,
+nama,
+nominal,
+tanggal:new Date().toLocaleString()
+});
+
+localStorage.setItem("tarikSaldo", JSON.stringify(data));
+}
+
+// TAMPILKAN RIWAYAT
+function tampilRiwayat(){
+
+let data = JSON.parse(localStorage.getItem("tarikSaldo")) || [];
+
+riwayat.innerHTML="";
+
+data.forEach(d=>{
+riwayat.innerHTML += `
+<div class="history">
+<b>${d.bank}</b><br>
+Rek: ${d.rekening}<br>
+Nama: ${d.nama}<br>
+${d.nominal}<br>
+<small>${d.tanggal}</small>
+</div>`;
+});
+}
+
+function kembali(){
+location.reload();
+}
+
+tampilRiwayat();
+
+</script>
+
+</body>
+</html>
